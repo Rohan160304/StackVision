@@ -4,6 +4,8 @@ from sqlalchemy import text
 from app.database.base import Base
 from app.database.database import engine
 from app.api.v1.auth import router as auth_router
+from app.core.dependencies import get_current_user
+from fastapi import FastAPI, Depends
 
 # Import all models so SQLAlchemy knows about them
 import app.models
@@ -33,3 +35,10 @@ def database_test():
         connection.execute(text("SELECT 1"))
 
     return {"database": "Connected successfully ✅"}
+
+@app.get("/profile")
+def profile(current_user=Depends(get_current_user)):
+    return {
+        "message": "You are authenticated!",
+        "user": current_user
+    }
