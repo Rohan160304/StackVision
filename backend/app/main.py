@@ -1,0 +1,35 @@
+from fastapi import FastAPI
+from sqlalchemy import text
+
+from app.database.base import Base
+from app.database.database import engine
+from app.api.v1.auth import router as auth_router
+
+# Import all models so SQLAlchemy knows about them
+import app.models
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="StackVision API",
+    description="Analyze GitHub repositories and detect their technology stack.",
+    version="1.0.0",
+)
+app.include_router(auth_router)
+
+@app.get("/")
+def root():
+    return {"message": "Welcome to StackVision API 🚀"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+@app.get("/db-test")
+def database_test():
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+
+    return {"database": "Connected successfully ✅"}
