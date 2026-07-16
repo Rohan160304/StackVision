@@ -21,6 +21,8 @@ class Repository(Base):
 
     repository_name = Column(String, nullable=False)
 
+    owner = Column(String, nullable=False)
+
     github_url = Column(String, nullable=True)
 
     uploaded_zip = Column(Boolean, default=False)

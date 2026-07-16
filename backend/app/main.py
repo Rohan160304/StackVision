@@ -6,6 +6,9 @@ from app.database.database import engine
 from app.api.v1.auth import router as auth_router
 from app.core.dependencies import get_current_user
 from fastapi import FastAPI, Depends
+from app.api.v1.repository import router as repository_router
+from app.api.v1.github import router as github_router
+from app.api.v1.detector import router as detector_router
 
 # Import all models so SQLAlchemy knows about them
 import app.models
@@ -18,6 +21,9 @@ app = FastAPI(
     version="1.0.0",
 )
 app.include_router(auth_router)
+app.include_router(repository_router)
+app.include_router(github_router)
+app.include_router(detector_router)
 
 @app.get("/")
 def root():
