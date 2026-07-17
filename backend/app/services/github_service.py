@@ -2,6 +2,11 @@ import base64
 import httpx
 
 from app.services.tech_detector import detect_technologies
+from sqlalchemy.orm import Session
+
+from app.models.repository import Repository
+from app.services.scan_service import create_scan
+from app.services.tech_detector import detect_technologies
 
 GITHUB_API = "https://api.github.com"
 
@@ -74,7 +79,11 @@ async def get_file_content(owner: str, repo: str, path: str):
     )
 
 
-async def detect_repository_stack(owner: str, repo: str):
+async def detect_repository_stack(
+    db: Session,
+    owner: str,
+    repo: str,
+):
     files = await get_repository_files(owner, repo)
 
     package_json = None
@@ -87,12 +96,31 @@ async def detect_repository_stack(owner: str, repo: str):
         )
 
     technologies = detect_technologies(
-        files,
-        package_json,
+    files,
+    package_json,
+)
+
+    repository = (
+    db.query(Repository)
+    .filter(
+        Repository.owner == owner,
+        Repository.repository_name == repo,
+    )
+    .first()
+    )
+
+    print("Repository found:", repository)
+
+    if repository:
+        print("Creating scan...")
+    create_scan(
+        db=db,
+        repository_id=repository.id,
+        technologies=technologies,
     )
 
     return {
-        "repository": f"{owner}/{repo}",
-        "files_scanned": len(files),
-        "technologies": technologies,
+    "repository": f"{owner}/{repo}",
+    "files_scanned": len(files),
+    "technologies": technologies,
     }

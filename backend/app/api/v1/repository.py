@@ -7,7 +7,11 @@ from app.schemas.repository import (
     RepositoryCreate,
     RepositoryResponse,
 )
-from app.services.repository_service import create_repository
+from app.services.repository_service import (
+    create_repository,
+    get_repositories,
+    delete_repository,
+)
 
 router = APIRouter(
     prefix="/api/v1/repositories",
@@ -29,7 +33,7 @@ def add_repository(
         if len(parts) < 5:
             raise HTTPException(
                 status_code=400,
-                detail="Invalid GitHub URL"
+                detail="Invalid GitHub URL",
             )
 
         owner = parts[-2]
@@ -46,5 +50,33 @@ def add_repository(
     except ValueError as e:
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail=str(e),
         )
+
+
+@router.get("", response_model=list[RepositoryResponse])
+def list_repositories(
+    db: Session = Depends(get_db),
+):
+    return get_repositories(db)
+
+
+@router.delete("/{repository_id}")
+def remove_repository(
+    repository_id: str,
+    db: Session = Depends(get_db),
+):
+    repository = delete_repository(
+        db,
+        repository_id,
+    )
+
+    if not repository:
+        raise HTTPException(
+            status_code=404,
+            detail="Repository not found",
+        )
+
+    return {
+        "message": "Repository deleted successfully",
+    }

@@ -4,7 +4,7 @@ from jose import JWTError, jwt
 
 SECRET_KEY = "change_this_to_a_long_random_secret_key"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 10080
 
 
 def create_access_token(data: dict):
@@ -33,5 +33,6 @@ def verify_access_token(token: str):
 
         return payload
 
-    except JWTError:
+    except JWTError as e:
+        print("JWT ERROR:", repr(e))
         return None

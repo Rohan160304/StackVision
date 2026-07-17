@@ -22,3 +22,28 @@ def create_repository(
     db.refresh(repository)
 
     return repository
+
+
+def get_repositories(db: Session):
+    return (
+        db.query(Repository)
+        .order_by(Repository.created_at.desc())
+        .all()
+    )
+def delete_repository(
+    db: Session,
+    repository_id,
+):
+    repository = (
+        db.query(Repository)
+        .filter(Repository.id == repository_id)
+        .first()
+    )
+
+    if not repository:
+        return None
+
+    db.delete(repository)
+    db.commit()
+
+    return repository

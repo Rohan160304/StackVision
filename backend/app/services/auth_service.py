@@ -38,13 +38,24 @@ def login_user(db: Session, user_data):
         .first()
     )
 
+    print("=" * 50)
+    print("User found:", user.email if user else None)
+
     if not user:
         raise ValueError("Invalid email or password")
 
-    if not verify_password(
+    print("Entered password:", user_data.password)
+    print("Stored hash:", user.password_hash)
+
+    result = verify_password(
         user_data.password,
-        user.password_hash
-    ):
+        user.password_hash,
+    )
+
+    print("Password match:", result)
+    print("=" * 50)
+
+    if not result:
         raise ValueError("Invalid email or password")
 
     access_token = create_access_token(
