@@ -10,6 +10,7 @@ import {
   deleteRepository,
   scanRepository,
 } from "../services/dashboardService";
+import { Link } from "react-router-dom";
 
 export default function RepositoryTable({
   repositories,
@@ -17,6 +18,8 @@ export default function RepositoryTable({
   refreshDashboard,
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [scanResults, setScanResults] = useState({});
+  const [scanningRepo, setScanningRepo] = useState(null);
   async function handleDelete(id) {
   const confirmDelete = window.confirm(
     "Delete this repository?"
@@ -38,17 +41,22 @@ export default function RepositoryTable({
 
 async function handleScan(id) {
   try {
+    setScanningRepo(id);
+
     const result = await scanRepository(id);
 
-    alert(
-      `Scan completed!\n\nDetected:\n${result.technologies.join("\n")}`
-    );
+    setScanResults((prev) => ({
+      ...prev,
+      [id]: result.technologies,
+    }));
 
     refreshDashboard();
 
   } catch (error) {
     console.error(error);
     alert("Scan failed.");
+  } finally {
+    setScanningRepo(null);
   }
 }
 
@@ -83,9 +91,12 @@ async function handleScan(id) {
                   <div className="flex items-center gap-3">
                     <GitBranch className="text-cyan-400" size={22} />
 
-                    <h3 className="text-xl font-semibold text-white">
-                      {repo.owner} / {repo.repository_name}
-                    </h3>
+                    <Link
+  to={`/repository/${repo.id}`}
+  className="text-xl font-semibold text-cyan-400 hover:underline"
+>
+  {repo.owner} / {repo.repository_name}
+</Link>
                   </div>
 
                   <a
@@ -102,10 +113,12 @@ async function handleScan(id) {
                 <div className="flex gap-3">
                   <button
   onClick={() => handleScan(repo.id)}
-  className="flex items-center gap-2 bg-cyan-500 hover:bg-cyan-600 px-4 py-2 rounded-lg transition"
+  disabled={scanningRepo === repo.id}
+  className="flex items-center gap-2 bg-cyan-500 hover:bg-cyan-600 disabled:bg-slate-600 disabled:cursor-not-allowed px-4 py-2 rounded-lg transition"
 >
   <ScanSearch size={18} />
-  Scan
+
+  {scanningRepo === repo.id ? "Scanning..." : "Scan"}
 </button>
 
                   <button
@@ -115,6 +128,25 @@ async function handleScan(id) {
                     <Trash2 size={18} />
                     Delete
                   </button>
+
+                  {scanResults[repo.id] && (
+  <div className="mt-5">
+    <h4 className="text-sm text-slate-400 mb-2">
+      Technologies
+    </h4>
+
+    <div className="flex flex-wrap gap-2">
+      {scanResults[repo.id].map((tech) => (
+        <span
+          key={tech}
+          className="bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-full text-sm"
+        >
+          {tech}
+        </span>
+      ))}
+    </div>
+  </div>
+)}
                 </div>
               </div>
             </div>

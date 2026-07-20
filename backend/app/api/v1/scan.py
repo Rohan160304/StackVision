@@ -27,32 +27,10 @@ def scan_repository(
             status_code=404,
             detail="Repository not found",
         )
-
-    github_url = repository.github_url.lower()
-
-    technologies = []
-
-    if "react" in github_url:
-        technologies.append("React")
-
-    if "fastapi" in github_url:
-        technologies.append("FastAPI")
-
-    if "docker" in github_url:
-        technologies.append("Docker")
-
-    if "tailwind" in github_url:
-        technologies.append("Tailwind CSS")
-
-    if not technologies:
-        technologies = [
-            "Git",
-            "GitHub",
-        ]
-
+    
     result = create_scan(
     db,
-    repository,
+    repository
 )
 
     return {

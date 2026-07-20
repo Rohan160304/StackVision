@@ -59,3 +59,17 @@ export async function scanRepository(repositoryId) {
 
   return response.data;
 }
+export async function getRepository(id) {
+  const token = localStorage.getItem("token");
+
+  const response = await axios.get(
+    `${API}/repositories/${id}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+}

@@ -1,10 +1,49 @@
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
+import RepositoryDetails from "./pages/RepositoryDetails";
 
 function App() {
   const token = localStorage.getItem("token");
 
-  return token ? <Dashboard /> : <Login />;
+  return (
+    <BrowserRouter>
+      <Routes>
+
+        <Route
+          path="/login"
+          element={
+            token ? <Navigate to="/" /> : <Login />
+          }
+        />
+
+        <Route
+          path="/"
+          element={
+            token ? <Dashboard /> : <Navigate to="/login" />
+          }
+        />
+
+        <Route
+          path="/repository/:id"
+          element={
+            token ? (
+              <RepositoryDetails />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App;
