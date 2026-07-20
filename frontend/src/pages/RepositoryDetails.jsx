@@ -23,9 +23,13 @@ export default function RepositoryDetails() {
 
   if (!repository) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
-        Loading...
-      </div>
+      <div className="flex flex-col items-center gap-4">
+  <div className="w-10 h-10 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+
+  <p className="text-slate-300">
+    Loading Repository...
+  </p>
+</div>
     );
   }
 

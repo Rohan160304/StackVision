@@ -73,3 +73,11 @@ export async function getRepository(id) {
 
   return response.data;
 }
+
+export async function getTechnologySummary() {
+  const response = await axios.get(
+    `${API}/dashboard/technologies`
+  );
+
+  return response.data;
+}

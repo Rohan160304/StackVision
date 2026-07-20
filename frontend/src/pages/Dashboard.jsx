@@ -12,6 +12,8 @@ import {
 } from "../services/dashboardService";
 
 import RepositoryTable from "../components/RepositoryTable";
+import TechnologyChart from "../components/TechnologyChart";
+import {getTechnologySummary,} from "../services/dashboardService";
 
 export default function Dashboard() {
   const [dashboard, setDashboard] = useState({
@@ -21,11 +23,21 @@ export default function Dashboard() {
   });
 
   const [repositories, setRepositories] = useState([]);
+  const [technologyData, setTechnologyData] = useState([]);
+  async function loadTechnologySummary() {
+  try {
+    const data = await getTechnologySummary();
+    setTechnologyData(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
 
   useEffect(() => {
-    loadDashboard();
-    loadRepositories();
-  }, []);
+  loadDashboard();
+  loadRepositories();
+  loadTechnologySummary();
+}, []);
 
   async function loadDashboard() {
     try {
@@ -73,14 +85,27 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold mb-2">
-        Dashboard
-      </h1>
+  <div className="p-8">
+    <h1 className="text-4xl font-bold mb-2">
+      StackVision Dashboard
+    </h1>
 
-      <p className="text-slate-400 mb-8">
-        Welcome back to StackVision
-      </p>
+    <p className="text-slate-400 mb-8">
+      Analyze GitHub repositories and visualize technology stacks.
+    </p>
+
+
+      <div className="flex justify-end mb-8">
+  <button
+    onClick={() => {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }}
+    className="bg-red-600 hover:bg-red-700 px-5 py-2 rounded-lg transition font-semibold"
+  >
+    Logout
+  </button>
+</div>
 
       <div className="grid grid-cols-4 gap-6">
         {stats.map((item) => {
@@ -114,6 +139,7 @@ export default function Dashboard() {
   refreshRepositories={loadRepositories}
   refreshDashboard={loadDashboard}
 />
+<TechnologyChart data={technologyData} />
     </div>
   );
 }

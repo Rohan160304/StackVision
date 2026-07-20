@@ -77,9 +77,19 @@ async function handleScan(id) {
 
       <div className="space-y-5">
         {repositories.length === 0 ? (
-          <div className="bg-slate-900 rounded-2xl p-10 text-center text-slate-400">
-            No repositories added yet.
-          </div>
+          <div className="flex flex-col items-center py-10">
+  <div className="text-6xl mb-4">
+    📂
+  </div>
+
+  <h3 className="text-xl font-semibold">
+    No repositories yet
+  </h3>
+
+  <p className="text-slate-400 mt-2">
+    Click "Add Repository" to begin scanning.
+  </p>
+</div>
         ) : (
           repositories.map((repo) => (
             <div
