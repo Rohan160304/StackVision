@@ -30,11 +30,20 @@ def add_repository(
 
         parts = github_url.rstrip("/").split("/")
 
-        if len(parts) < 5:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid GitHub URL",
-            )
+        owner = parts[-2]
+        repository_name = parts[-1]
+
+        return create_repository(
+            db=db,
+            user_id=current_user["sub"],
+            github_url=github_url,
+            owner=owner,
+            repository_name=repository_name,
+        )
+
+    except Exception as e:
+        print("ERROR:", repr(e))
+        raise
 
         owner = parts[-2]
         repository_name = parts[-1]
